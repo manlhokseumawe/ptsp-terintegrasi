@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Database Pelayanan Terintegrasi (PTSP Online) — MAN Kota Lhokseumawe</title>
+  <meta name="description" content="Portal Database Pelayanan Terintegrasi (PTSP Online) dan Ekosistem Digital MAN Kota Lhokseumawe - Zona Integritas (ZI-WBK) 2026." />
+
+  <!-- Tailwind CSS v3 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            kemenag: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+            emas: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Hide scrollbar for horizontal mobile nav */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-kemenag-600 selection:text-white flex flex-col min-h-screen">
+
+  <!-- TOP INFO BAR -->
+  <div class="bg-kemenag-900 text-emerald-50 text-xs border-b border-kemenag-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-col md:flex-row items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center justify-center md:justify-start gap-x-3 gap-y-1 text-center md:text-left">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <strong class="font-semibold text-white">Jam Layanan PTSP:</strong> Senin–Kamis & Sabtu (07.30–14.30 WIB) | Jumat (07.30–11.30 WIB)
+        </span>
+        <span class="hidden xl:inline text-emerald-300/60">|</span>
+        <span class="hidden xl:inline">Jl. Samudera, Lr. Pelangi No. 8, Kp. Jawa Lama, Kec. Banda Sakti, Kota Lhokseumawe, Aceh</span>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2.5">
+        <span id="dbConnectionStatus" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30 font-medium">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+          Menghubungkan Database...
+        </span>
+        <a href="https://www.manlhokseumawe.sch.id/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-emas-400 hover:text-amber-300 font-medium transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
+          Website Madrasah
+        </a>
+        <button onclick="syncDatabase(true)" title="Muat ulang data terbaru dari Google Sheets" class="inline-flex items-center gap-1 bg-kemenag-800 hover:bg-kemenag-700 text-white px-2.5 py-1 rounded-md border border-kemenag-600 font-medium transition cursor-pointer">
+          <svg id="syncIcon" class="w-3.5 h-3.5 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+          Sinkronkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER & IDENTITAS MADRASAH -->
+  <header class="bg-gradient-to-r from-kemenag-800 via-kemenag-700 to-emerald-800 text-white shadow-lg sticky top-0 z-40 border-b-4 border-emas-500">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+        <!-- Brand Identity -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/25 p-2 flex items-center justify-center shrink-0 shadow-inner">
+            <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <polygon points="32,4 58,18 58,46 32,60 6,46 6,18" fill="#064e3b" stroke="#fbbf24" stroke-width="3"/>
+              <path d="M18 38C22 36 28 36 32 39C36 36 42 36 46 38V24C42 22 36 22 32 25C28 22 22 22 18 24V38Z" fill="#ffffff"/>
+              <path d="M32 25V39" stroke="#047857" stroke-width="2"/>
+              <polygon points="32,11 33.8,15.5 38.6,15.8 34.9,18.9 36.1,23.6 32,21 27.9,23.6 29.1,18.9 25.4,15.8 30.2,15.5" fill="#fbbf24"/>
+              <path d="M15 44H49" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+              <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider bg-emas-500 text-kemenag-900 rounded-md shadow-sm">
+                Zona Integritas (ZI-WBK) 2026
+              </span>
+              <span class="text-[11px] sm:text-xs text-emerald-100 font-medium truncate">Kementerian Agama RI</span>
+            </div>
+            <h1 class="font-display text-base sm:text-xl lg:text-2xl font-extrabold tracking-tight leading-snug text-white">
+              PORTAL DATABASE PELAYANAN TERINTEGRASI (PTSP)
+            </h1>
+            <p class="text-xs sm:text-sm text-emerald-100 font-medium truncate">
+              MAN KOTA LHOKSEUMAWE — <span class="text-emas-400 italic">Madrasah Unggulan Riset Inovasi Digital</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Responsive Scrollable Navigation Tabs -->
+        <nav class="flex items-center gap-1.5 bg-kemenag-900/50 p-1.5 rounded-xl border border-white/15 overflow-x-auto no-scrollbar">
+          <button onclick="switchTab('ekosistem')" id="tab-ekosistem" class="nav-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-kemenag-800 shadow-sm cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+            Ekosistem Terintegrasi
+          </button>
+          <button onclick="switchTab('pengajuan')" id="tab-pengajuan" class="nav-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-emerald-100 hover:bg-white/10 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            Ajukan Layanan
+          </button>
+          <button onclick="switchTab('tracking')" id="tab-tracking" class="nav-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-emerald-100 hover:bg-white/10 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            Tracking Tiket
+          </button>
+          <button onclick="switchTab('operator')" id="tab-operator" class="nav-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-emerald-100 hover:bg-white/10 cursor-pointer">
+            <svg class="w-4 h-4 text-emas-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path></svg>
+            Database Operator
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8 flex-1 w-full">
+
+    <!-- REAL-TIME DATABASE METRICS BAR -->
+    <section aria-label="Statistik Database Pelayanan Terintegrasi">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <!-- Card 1 -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500">Total Permohonan</p>
+            <p id="stat-total" class="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 mt-1">0</p>
+            <p class="text-[11px] text-emerald-600 font-medium mt-1 flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Google Sheets Pusat
+            </p>
+          </div>
+          <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-kemenag-50 text-kemenag-700 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500">Dalam Proses</p>
+            <p id="stat-proses" class="text-2xl sm:text-3xl font-display font-extrabold text-amber-600 mt-1">0</p>
+            <p class="text-[11px] text-slate-500 font-medium mt-1">Antrean & Verifikasi</p>
+          </div>
+          <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500">Selesai / Approved</p>
+            <p id="stat-selesai" class="text-2xl sm:text-3xl font-display font-extrabold text-kemenag-700 mt-1">0</p>
+            <p class="text-[11px] text-kemenag-600 font-medium mt-1">Tervalidasi Sesuai SLA</p>
+          </div>
+          <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-emerald-50 text-kemenag-700 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500">Indeks Kepuasan</p>
+            <p class="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 mt-1">96,8<span class="text-sm sm:text-base font-bold text-emas-600">%</span></p>
+            <p class="text-[11px] text-amber-600 font-semibold mt-1">Predikat: Sangat Baik (A)</p>
+          </div>
+          <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-amber-50 text-emas-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: DASHBOARD EKOSISTEM & DATABASE TERINTEGRASI                -->
+    <!-- ===================================================================== -->
+    <section id="view-ekosistem" class="tab-view space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="inline-flex flex-wrap items-center gap-1.5 text-xs font-bold text-kemenag-700 bg-kemenag-50 px-3 py-1 rounded-full border border-kemenag-200">
+            <span>Indikator PMPZI 2026:</span>
+            <span class="underline">Telah Membangun Database Pelayanan yang Terintegrasi</span>
+          </div>
+          <h2 class="font-display text-lg sm:text-2xl font-bold text-slate-900">
+            Hub Integrasi Layanan Publik & Sistem Informasi Madrasah
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 max-w-3xl leading-relaxed">
+            Satu pintu akses digital yang menghubungkan layanan administrasi PTSP, pembelajaran, presensi, perpustakaan, keterbukaan informasi (PPID), hingga sistem informasi nasional Kementerian Agama di lingkungan MAN Kota Lhokseumawe.
+          </p>
+        </div>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+          <button onclick="switchTab('pengajuan')" class="px-4 py-2.5 rounded-xl bg-kemenag-700 hover:bg-kemenag-800 text-white text-sm font-semibold shadow-sm transition cursor-pointer text-center">
+            + Buat Permohonan PTSP
+          </button>
+          <button onclick="switchTab('tracking')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold border border-slate-300 transition cursor-pointer text-center">
+            Cek Status Tiket
+          </button>
+        </div>
+      </div>
+
+      <!-- Grid Ekosistem Aplikasi Terintegrasi -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5" id="ecosystem-grid"></div>
+
+      <!-- Arsitektur Alur Database Terintegrasi -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <div>
+            <h3 class="font-display text-base sm:text-lg font-bold text-slate-900">Alur Integrasi Database Pelayanan Satu Pintu (End-to-End)</h3>
+            <p class="text-xs text-slate-500">Standar operasional pemrosesan data pemohon pada Portal PTSP MAN Kota Lhokseumawe</p>
+          </div>
+          <span class="text-xs font-semibold text-kemenag-700 bg-kemenag-50 px-3 py-1 rounded-lg border border-kemenag-200 self-start">
+            Cloud Backend: Google Sheets API
+          </span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="w-7 h-7 rounded-lg bg-kemenag-700 text-white text-xs font-bold flex items-center justify-center mb-2.5">1</span>
+            <h4 class="font-bold text-sm text-slate-900">Input Permohonan Daring</h4>
+            <p class="text-xs text-slate-600 mt-1">Pemohon memilih jenis layanan PTSP, mengisi identitas (NIK/NISN), dan mencentang kelengkapan berkas.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="w-7 h-7 rounded-lg bg-kemenag-700 text-white text-xs font-bold flex items-center justify-center mb-2.5">2</span>
+            <h4 class="font-bold text-sm text-slate-900">Registrasi Nomor Tiket</h4>
+            <p class="text-xs text-slate-600 mt-1">Google Apps Script menerbitkan ID Tiket unik (<code class="text-kemenag-700 font-semibold">#MANLSM-2026-XXXX</code>) langsung ke Google Sheets.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="w-7 h-7 rounded-lg bg-emas-500 text-kemenag-900 text-xs font-bold flex items-center justify-center mb-2.5">3</span>
+            <h4 class="font-bold text-sm text-slate-900">Verifikasi Operator PTSP</h4>
+            <p class="text-xs text-slate-600 mt-1">Petugas PTSP memvalidasi berkas melalui Panel Operator terproteksi PIN dan memproses dokumen sesuai SLA.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center mb-2.5">4</span>
+            <h4 class="font-bold text-sm text-slate-900">Tracking & Rekap Monev</h4>
+            <p class="text-xs text-slate-600 mt-1">Pemohon melacak progres secara real-time lintas perangkat, sementara rekap data siap diunduh untuk Monev ZI.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: FORMULIR PENGAJUAN LAYANAN PTSP ONLINE & KATALOG SLA        -->
+    <!-- ===================================================================== -->
+    <section id="view-pengajuan" class="tab-view hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Kiri: Katalog Layanan PTSP & SLA -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+          <div>
+            <h2 class="font-display text-lg font-bold text-slate-900">Katalog Layanan PTSP & Standar SLA</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Klik salah satu layanan untuk memilih otomatis pada formulir. Seluruh layanan gratis (Rp 0).</p>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5" id="catalog-filters">
+            <button onclick="filterCatalog('Semua', this)" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-kemenag-700 text-white cursor-pointer">Semua</button>
+            <button onclick="filterCatalog('Kesiswaan', this)" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Kesiswaan</button>
+            <button onclick="filterCatalog('Akademik/Alumni', this)" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Akademik/Alumni</button>
+            <button onclick="filterCatalog('Umum/PPID', this)" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Umum/PPID</button>
+          </div>
+
+          <div id="catalog-list" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Kanan: Form Interaktif Pengajuan PTSP -->
+        <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+            <div>
+              <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900">Formulir Permohonan Layanan PTSP Online</h2>
+              <p class="text-xs text-slate-500">Data langsung tersimpan ke Google Sheets MAN Kota Lhokseumawe.</p>
+            </div>
+            <div class="bg-kemenag-50 border border-kemenag-200 px-3 py-1.5 rounded-xl text-left sm:text-right shrink-0">
+              <span class="block text-[10px] font-bold uppercase text-kemenag-700">Estimasi Nomor Tiket</span>
+              <span id="preview-ticket-id" class="font-mono text-xs font-extrabold text-kemenag-900">#MANLSM-2026-0001</span>
+            </div>
+          </div>
+
+          <form id="ptspForm" onsubmit="handleFormSubmit(event)" class="space-y-4">
+            <div>
+              <label for="jenisLayanan" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                Pilih Jenis Layanan PTSP <span class="text-red-600">*</span>
+              </label>
+              <select id="jenisLayanan" required onchange="updateSyaratHint()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-kemenag-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-kemenag-600/20">
+                <option value="">-- Silakan Pilih Layanan PTSP --</option>
+                <option value="Permohonan Legalisir Online (LegO)">Permohonan Legalisir Online (LegO) — Ijazah / Rapor / SKHUN</option>
+                <option value="Surat Keterangan Aktif Siswa">Surat Keterangan Aktif Siswa (Tunjangan / Beasiswa / Lomba)</option>
+                <option value="Mutasi Siswa Masuk / Keluar">Pelayanan Mutasi / Perpindahan Siswa Masuk atau Keluar</option>
+                <option value="Surat Keterangan Kehilangan Ijazah">Surat Keterangan Pengganti / Kehilangan Ijazah</option>
+                <option value="Izin Penelitian / Observasi / PPL">Pengajuan Izin Penelitian / Observasi Riset / PPL Mahasiswa</option>
+                <option value="Permohonan Informasi Publik (PPID)">Permohonan Informasi Publik & Data Madrasah (PPID)</option>
+                <option value="Layanan Konsultasi Orang Tua / Wali Siswa">Layanan Informasi & Konsultasi Orang Tua / Wali Siswa</option>
+                <option value="Pengaduan Masyarakat & Saran Layanan">Layanan Pengaduan Masyarakat & Aspirasi Zona Integritas</option>
+              </select>
+              <p id="syarat-hint" class="text-xs text-kemenag-700 mt-1.5 font-medium hidden"></p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="namaPemohon" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                  Nama Lengkap Pemohon <span class="text-red-600">*</span>
+                </label>
+                <input type="text" id="namaPemohon" required placeholder="Contoh: Cut Putri Nabila" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-kemenag-600 focus:outline-none focus:ring-2 focus:ring-kemenag-600/20" />
+              </div>
+              <div>
+                <label for="nikNisn" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                  NIK / NISN / NIP <span class="text-red-600">*</span>
+                </label>
+                <input type="text" id="nikNisn" required placeholder="Contoh: 0084910234" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-kemenag-600 focus:outline-none focus:ring-2 focus:ring-kemenag-600/20" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="statusPemohon" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                  Kategori Pemohon <span class="text-red-600">*</span>
+                </label>
+                <select id="statusPemohon" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-kemenag-600 focus:outline-none focus:ring-2 focus:ring-kemenag-600/20">
+                  <option value="Siswa Aktif">Siswa Aktif MAN Kota Lhokseumawe</option>
+                  <option value="Alumni">Alumni MAN Kota Lhokseumawe</option>
+                  <option value="Orang Tua / Wali Siswa">Orang Tua / Wali Siswa</option>
+                  <option value="Guru / Tenaga Kependidikan">Guru / Tenaga Kependidikan</option>
+                  <option value="Peneliti / Instansi / Umum">Mahasiswa Peneliti / Instansi / Umum</option>
+                </select>
+              </div>
+              <div>
+                <label for="noWhatsapp" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                  Nomor WhatsApp Aktif <span class="text-red-600">*</span>
+                </label>
+                <input type="tel" id="noWhatsapp" required placeholder="Contoh: 08526282XXXX" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-kemenag-600 focus:outline-none focus:ring-2 focus:ring-kemenag-600/20" />
+              </div>
+            </div>
+
+            <div>
+              <label for="perihal" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                Perihal / Keperluan Detail <span class="text-red-600">*</span>
+              </label>
+              <textarea id="perihal" rows="3" required placeholder="Tuliskan keperluan permohonan secara jelas (misal: Legalisir ijazah 5 lembar untuk pendaftaran SNBP/SPAN-PTKIN)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-kemenag-600 focus:outline-none focus:ring-2 focus:ring-kemenag-600/20"></textarea>
+            </div>
+
+            <!-- Kelengkapan Syarat & Tautan Berkas -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wide text-slate-700">Kelengkapan Berkas Persyaratan</span>
+                <span id="badge-kelengkapan" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                  Wajib Dicentang
+                </span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                <label class="flex items-start gap-2 p-2.5 rounded-lg bg-white border border-slate-200 cursor-pointer hover:border-kemenag-500">
+                  <input type="checkbox" id="syarat1" required onchange="checkSyaratStatus()" class="mt-0.5 rounded text-kemenag-600 focus:ring-kemenag-500" />
+                  <span>Identitas Diri (Kartu Pelajar / KTP / KK) telah disiapkan dengan benar.</span>
+                </label>
+                <label class="flex items-start gap-2 p-2.5 rounded-lg bg-white border border-slate-200 cursor-pointer hover:border-kemenag-500">
+                  <input type="checkbox" id="syarat2" required onchange="checkSyaratStatus()" class="mt-0.5 rounded text-kemenag-600 focus:ring-kemenag-500" />
+                  <span>Dokumen pendukung utama (Scan Ijazah / Surat Pengantar / Rapor) valid & terbaca jelas.</span>
+                </label>
+              </div>
+              <div>
+                <label for="linkBerkas" class="block text-xs font-medium text-slate-600 mb-1">
+                  Tautan Berkas Digital Google Drive (Opsional)
+                </label>
+                <input type="url" id="linkBerkas" placeholder="https://drive.google.com/file/d/..." class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs focus:border-kemenag-600 focus:outline-none focus:ring-2 focus:ring-kemenag-600/20" />
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <p class="text-[11px] text-slate-500 text-center sm:text-left">
+                Data pribadi (NIK & WhatsApp) disensor otomatis pada tampilan publik demi keamanan privasi.
+              </p>
+              <button type="submit" id="submitFormBtn" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-kemenag-700 hover:bg-kemenag-800 disabled:opacity-60 text-white font-bold text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 cursor-pointer shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                <span>Kirim Permohonan</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: TRACKING LAYANAN (LACAK STATUS PERMOHONAN)                 -->
+    <!-- ===================================================================== -->
+    <section id="view-tracking" class="tab-view hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-8 border border-slate-200 shadow-sm max-w-4xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-6">
+          <span class="inline-block px-3 py-1 rounded-full bg-kemenag-50 text-kemenag-700 text-xs font-bold mb-2">
+            Transparansi & Kepastian Layanan Publik
+          </span>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">Tracking Status Permohonan PTSP Online</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">
+            Masukkan <strong>Nomor Tiket Registrasi</strong> (contoh: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-kemenag-700 font-semibold">#MANLSM-2026-0001</code>) atau <strong>Nama Pemohon</strong> untuk melacak progres dokumen Anda secara real-time.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5 max-w-2xl mx-auto">
+          <input type="text" id="trackingSearchInput" onkeyup="if(event.key==='Enter') searchTracking()" placeholder="Ketik Nomor Tiket (#MANLSM-2026-...) atau Nama Pemohon..." class="flex-1 rounded-xl border border-slate-300 px-4 py-3 text-sm font-medium focus:border-kemenag-600 focus:outline-none focus:ring-2 focus:ring-kemenag-600/20" />
+          <button onclick="searchTracking()" class="px-6 py-3 rounded-xl bg-kemenag-700 hover:bg-kemenag-800 text-white font-bold text-sm shadow-sm transition cursor-pointer">
+            Lacak Sekarang
+          </button>
+        </div>
+
+        <div id="quickChipsContainer" class="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500"></div>
+
+        <div id="trackingResults" class="mt-6 sm:mt-8 space-y-5"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: DATABASE & PANEL VERIFIKASI OPERATOR PTSP (SISI ADMIN)     -->
+    <!-- ===================================================================== -->
+    <section id="view-operator" class="tab-view hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+        <!-- Header Panel Operator -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+          <div>
+            <div class="inline-flex items-center gap-2 text-xs font-bold text-amber-800 bg-amber-100 px-3 py-1 rounded-full mb-1.5">
+              <span>Panel Rekapitulasi Database Terintegrasi & Verifikasi Operator</span>
+            </div>
+            <h2 class="font-display text-lg sm:text-2xl font-bold text-slate-900">
+              Database Permohonan Layanan Publik MAN Kota Lhokseumawe
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+              Tersinkronisasi dengan Google Sheets pusat. Buka mode operator menggunakan PIN untuk melihat identitas penuh dan memvalidasi permohonan.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <div id="adminAuthBox" class="flex items-center gap-1.5">
+              <input type="password" id="operatorPinInput" onkeyup="if(event.key==='Enter') unlockOperatorMode()" placeholder="PIN Operator" class="w-32 sm:w-36 rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:border-kemenag-600 focus:outline-none" />
+              <button onclick="unlockOperatorMode()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition cursor-pointer">
+                Buka Akses
+              </button>
+            </div>
+            <button onclick="exportCSV()" class="px-4 py-2 rounded-xl bg-kemenag-700 hover:bg-kemenag-800 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+              Ekspor CSV (Monev)
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter & Pencarian Tabel -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5" id="admin-status-filters">
+            <button onclick="filterAdminTable('Semua', this)" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-kemenag-700 text-white cursor-pointer">Semua Data</button>
+            <button onclick="filterAdminTable('Menunggu Verifikasi', this)" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Menunggu Verifikasi</button>
+            <button onclick="filterAdminTable('Diproses', this)" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Sedang Diproses</button>
+            <button onclick="filterAdminTable('Selesai', this)" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Selesai / Approved</button>
+          </div>
+          <div class="relative w-full md:w-72">
+            <input type="text" id="adminSearchInput" oninput="renderAdminTable()" placeholder="Cari tiket, nama, atau layanan..." class="w-full rounded-xl border border-slate-300 pl-9 pr-3.5 py-2 text-xs font-medium focus:border-kemenag-600 focus:outline-none" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          </div>
+        </div>
+
+        <!-- Responsive Data Table -->
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
+            <thead class="bg-slate-100 text-slate-700 font-bold uppercase tracking-wider">
+              <tr>
+                <th class="px-4 py-3.5">No. Tiket & Tanggal</th>
+                <th class="px-4 py-3.5">Identitas Pemohon</th>
+                <th class="px-4 py-3.5">Jenis Layanan & Perihal</th>
+                <th class="px-4 py-3.5">Kelengkapan Berkas</th>
+                <th class="px-4 py-3.5">Status Layanan</th>
+                <th class="px-4 py-3.5 text-center">Aksi Operator</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-kemenag-900 text-emerald-100 border-t-4 border-emas-500 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
+        <div>
+          <h3 class="font-display font-bold text-white text-sm mb-2">MAN KOTA LHOKSEUMAWE</h3>
+          <p class="text-emerald-200/90 leading-relaxed">
+            Madrasah Unggulan Riset Inovasi Digital — Komitmen Pembangunan Zona Integritas Wilayah Bebas dari Korupsi (ZI-WBK) Tahun 2026.
+          </p>
+          <p class="mt-2 text-emerald-300 font-medium">Jl. Samudera, Lr. Pelangi No. 8, Kp. Jawa Lama, Kec. Banda Sakti, Kota Lhokseumawe, Aceh</p>
+        </div>
+        <div>
+          <h3 class="font-display font-bold text-white text-sm mb-2">Integrasi Sistem Layanan</h3>
+          <ul class="space-y-1.5 text-emerald-200/90">
+            <li>• Website Resmi: <a href="https://www.manlhokseumawe.sch.id/" target="_blank" rel="noopener noreferrer" class="text-emas-400 hover:underline">www.manlhokseumawe.sch.id</a></li>
+            <li>• Layanan Legalisir Online (LegO) & PTSP Terpadu</li>
+            <li>• E-Pustaka, RDM & SIAMAN LHOE</li>
+            <li>• PPID & Layanan Pengaduan Masyarakat Madrasah</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-display font-bold text-white text-sm mb-2">Kontak & Layanan Informasi</h3>
+          <p class="text-emerald-200/90">WhatsApp Layanan PTSP: <strong class="text-white">0852-6282-0401</strong></p>
+          <p class="text-emerald-200/90 mt-1">Email Resmi: <strong class="text-white">man2lhok@gmail.com</strong></p>
+          <p class="text-emerald-300/80 mt-3">© 2026 Tim Kerja Zona Integritas MAN Kota Lhokseumawe.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL NOTIFIKASI NOMOR TIKET BERHASIL -->
+  <div id="ticketSuccessModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="w-12 h-12 rounded-full bg-emerald-100 text-kemenag-700 flex items-center justify-center mx-auto">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+      </div>
+      <div class="text-center">
+        <h3 class="font-display text-lg font-extrabold text-slate-900">Permohonan Berhasil Tercatat!</h3>
+        <p class="text-xs text-slate-600 mt-1">
+          Data Anda telah masuk ke <strong>Database Google Sheets MAN Kota Lhokseumawe</strong>. Simpan nomor tiket berikut untuk melacak progres layanan:
+        </p>
+      </div>
+      <div class="p-3.5 rounded-xl bg-kemenag-50 border border-kemenag-200 flex items-center justify-between gap-2">
+        <span id="modalTicketCode" class="font-mono text-base font-extrabold text-kemenag-900">#MANLSM-2026-0001</span>
+        <button onclick="copyTicketCode()" class="px-3 py-1.5 rounded-lg bg-kemenag-700 hover:bg-kemenag-800 text-white text-xs font-semibold transition cursor-pointer">
+          Salin Tiket
+        </button>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2 pt-1">
+        <button onclick="goToTrackFromModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer">
+          Lacak Status Sekarang
+        </button>
+        <button onclick="closeSuccessModal()" class="flex-1 py-2.5 rounded-xl bg-kemenag-700 hover:bg-kemenag-800 text-white text-xs font-bold transition cursor-pointer">
+          Selesai
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL INTEGRASI SISTEM -->
+  <div id="systemDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-kemenag-800 mb-1">
+            Terintegrasi Database Pusat
+          </span>
+          <h3 id="sysModalTitle" class="font-display text-lg font-extrabold text-slate-900">Nama Sistem</h3>
+        </div>
+        <button onclick="closeSystemModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <p id="sysModalDesc" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-500">Jenis Layanan:</span>
+          <span id="sysModalType" class="font-semibold text-slate-800 text-right"></span>
+        </div>
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-500">Dampak Efisiensi (Before - After):</span>
+          <span id="sysModalImpact" class="font-semibold text-kemenag-700 text-right max-w-[60%]"></span>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeSystemModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+          Tutup
+        </button>
+        <a id="sysModalActionBtn" href="https://www.manlhokseumawe.sch.id/" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-kemenag-700 hover:bg-kemenag-800 text-white text-xs font-bold inline-flex items-center gap-1.5">
+          Buka Portal Terkait
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-xs font-semibold border border-slate-700 max-w-xs sm:max-w-sm">
+    <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toastMessage">Berhasil!</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI GOOGLE APPS SCRIPT (TEMPEL URL /exec ANDA DI SINI)
+    // =========================================================================
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby8vKpXtQWbdRlXfG125mNaX6YpjLzW6Kf7F5fTKs3lHXh3ddkOK9HxIVBgE6gY8sv1bg/exec';
+
+    const ECOSYSTEM_MODULES = [
+      {
+        id: 'ptsp-lego',
+        title: 'PTSP Online & LegO (Legalisir Online)',
+        category: 'Pelayanan Publik',
+        status: 'Terintegrasi Aktif',
+        desc: 'Sistem pelayanan administrasi terpadu satu pintu untuk permohonan legalisir ijazah/rapor (LegO), surat keterangan aktif siswa, mutasi siswa, dan persuratan publik.',
+        impact: 'Dari 2–3 hari antre tatap muka menjadi pengajuan daring < 5 menit',
+        url: 'https://www.manlhokseumawe.sch.id/',
+        internalTab: 'pengajuan',
+        color: 'emerald'
+      },
+      {
+        id: 'ppdb-online',
+        title: 'PPDB Online MAN Kota Lhokseumawe',
+        category: 'Pelayanan Publik',
+        status: 'Terintegrasi Aktif',
+        desc: 'Sistem Penerimaan Peserta Didik Baru berbasis web yang terhubung langsung dengan database kesiswaan, verifikasi berkas digital, dan pengumuman hasil seleksi real-time.',
+        impact: 'Verifikasi berkas pendaftar terpusat & bebas pungutan liar (paperless)',
+        url: 'https://www.manlhokseumawe.sch.id/',
+        internalTab: null,
+        color: 'teal'
+      },
+      {
+        id: 'epustaka',
+        title: 'E-Pustaka (INLISLite)',
+        category: 'Pelayanan Publik & Akademik',
+        status: 'Terintegrasi Aktif',
+        desc: 'Layanan perpustakaan digital terintegrasi untuk katalog koleksi buku, peminjaman digital, serta buku tamu perpustakaan digital.',
+        impact: 'Rekap kunjungan & sirkulasi buku tercatat otomatis dalam database',
+        url: 'https://www.manlhokseumawe.sch.id/',
+        internalTab: null,
+        color: 'amber'
+      },
+      {
+        id: 'emandaya-rdm',
+        title: 'RDM (Rapor Digital Madrasah)',
+        category: 'Proses Bisnis Utama',
+        status: 'Terintegrasi Aktif',
+        desc: 'Integrasi sistem penilaian berbasis komputer dengan Rapor Digital Madrasah (RDM) untuk transparansi capaian hasil belajar siswa.',
+        impact: 'Pengolahan nilai & penerbitan rapor akurat secara real-time',
+        url: 'https://rdmman.com/',
+        internalTab: null,
+        color: 'emerald'
+      },
+      {
+        id: 'siaman-lhoe',
+        title: 'SIAMAN LHOE (Presensi Digital)',
+        category: 'Pelayanan Internal & Kesiswaan',
+        status: 'Terintegrasi Aktif',
+        desc: 'Sistem Informasi Absensi Madrasah MAN Kota Lhokseumawe untuk pemantauan kehadiran siswa (fingerprint) dan PTK secara digital terintegrasi laporan kedisiplinan.',
+        impact: 'Rekap presensi harian otomatis tanpa rekap manual kertas',
+        url: 'https://siaman.manlhokseumawe.sch.id/anjungan',
+        internalTab: null,
+        color: 'teal'
+      },
+      {
+        id: 'ppid-kip',
+        title: 'PPID & Keterbukaan Informasi Publik',
+        category: 'Pelayanan Publik & ZI',
+        status: 'Terintegrasi Aktif',
+        desc: 'Portal Pejabat Pengelola Informasi dan Dokumentasi (PPID) yang menyediakan Daftar Informasi Publik (DIP), layanan permohonan informasi, dan survei kepuasan masyarakat.',
+        impact: 'Memenuhi standar KMA 657/2021 tentang Keterbukaan Informasi Publik',
+        url: 'https://www.manlhokseumawe.sch.id/',
+        internalTab: 'pengajuan',
+        color: 'amber'
+      },
+      {
+        id: 'simpatika',
+        title: 'SIMPATIKA',
+        category: 'Administrasi Pemerintahan (SPBE)',
+        status: 'Tersinkronisasi',
+        desc: 'Sistem informasi pendataan dan layanan administrasi pendidik serta tenaga kependidikan madrasah.',
+        impact: 'Data PTK dan administrasi kepegawaian madrasah dikelola secara digital',
+        url: 'https://simpatika.kemenag.go.id/',
+        internalTab: null,
+        color: 'emerald'
+      },
+      {
+        id: 'emis-40',
+        title: 'EMIS 4.0',
+        category: 'Administrasi Pemerintahan (SPBE)',
+        status: 'Tersinkronisasi',
+        desc: 'Sistem pendataan pendidikan Islam untuk pengelolaan data kelembagaan, peserta didik, dan pendidik madrasah.',
+        impact: 'Data pendidikan madrasah terhimpun sebagai dasar layanan dan perencanaan',
+        url: 'https://emis.kemenag.go.id/',
+        internalTab: null,
+        color: 'teal'
+      },
+      {
+        id: 'erkam',
+        title: 'e-RKAM',
+        category: 'Administrasi Pemerintahan (SPBE)',
+        status: 'Tersinkronisasi',
+        desc: 'Aplikasi pengelolaan rencana kerja dan anggaran madrasah berbasis elektronik.',
+        impact: 'Perencanaan dan pemantauan anggaran madrasah lebih tertata dan terdokumentasi',
+        url: 'https://frontend.erkam-v2.kemenag.go.id/login',
+        internalTab: null,
+        color: 'emerald'
+      },
+      {
+        id: 'sakti',
+        title: 'SAKTI',
+        category: 'Administrasi Pemerintahan (SPBE)',
+        status: 'Tersinkronisasi',
+        desc: 'Sistem aplikasi keuangan tingkat instansi untuk mendukung proses pengelolaan dan pelaporan keuangan pemerintah.',
+        impact: 'Administrasi dan pelaporan keuangan dilakukan melalui sistem terintegrasi',
+        url: 'https://sakti.kemenkeu.go.id/',
+        internalTab: null,
+        color: 'teal'
+      },
+      {
+        id: 'srikandi',
+        title: 'SRIKANDI (E-Office & TTE)',
+        category: 'Administrasi Pemerintahan (SPBE)',
+        status: 'Tersinkronisasi',
+        desc: 'Aplikasi kearsipan dinamis untuk pengelolaan naskah dinas elektronik dan dukungan tanda tangan elektronik.',
+        impact: 'Persuratan dan pengarsipan dinas lebih paperless serta mudah ditelusuri',
+        url: 'https://srikandi.arsip.go.id/',
+        internalTab: null,
+        color: 'amber'
+      },
+      {
+        id: 'sipka',
+        title: 'SIPKA',
+        category: 'Administrasi Pemerintahan (SPBE)',
+        status: 'Tersinkronisasi',
+        desc: 'Sistem informasi pendukung administrasi dan pengelolaan data pada lingkungan Kementerian Agama.',
+        impact: 'Informasi administrasi pendukung tersedia dalam tata kelola digital',
+        url: 'https://sipka.kemenag.go.id/index.php',
+        internalTab: null,
+        color: 'emerald'
+      },
+      {
+        id: 'simpeg',
+        title: 'SIMPEG',
+        category: 'Administrasi Pemerintahan (SPBE)',
+        status: 'Tersinkronisasi',
+        desc: 'Sistem informasi manajemen kepegawaian untuk mendukung administrasi dan pengelolaan data pegawai.',
+        impact: 'Data kepegawaian lebih terstruktur untuk mendukung layanan administrasi pegawai',
+        url: 'https://simpeg5.kemenag.go.id/',
+        internalTab: null,
+        color: 'teal'
+      },
+      {
+        id: 'my-asn',
+        title: 'MyASN',
+        category: 'Administrasi Pemerintahan (SPBE)',
+        status: 'Tersinkronisasi',
+        desc: 'Layanan digital kepegawaian ASN untuk akses informasi dan layanan kepegawaian secara mandiri.',
+        impact: 'ASN dapat mengakses informasi kepegawaiannya secara digital',
+        url: 'https://myasn.bkn.go.id/',
+        internalTab: null,
+        color: 'amber'
+      }
+    ];
+
+    const CATALOG_SERVICES = [
+      {
+        name: 'Permohonan Legalisir Online (LegO)',
+        category: 'Akademik/Alumni',
+        sla: '1 Hari Kerja',
+        biaya: 'Gratis (Rp 0)',
+        syarat: 'Scan Ijazah/Rapor asli (PDF) & KTP/Kartu Pelajar.'
+      },
+      {
+        name: 'Surat Keterangan Aktif Siswa',
+        category: 'Kesiswaan',
+        sla: '1 Hari Kerja',
+        biaya: 'Gratis (Rp 0)',
+        syarat: 'NISN siswa & Kartu Pelajar / KK.'
+      },
+      {
+        name: 'Mutasi Siswa Masuk / Keluar',
+        category: 'Kesiswaan',
+        sla: '2 Hari Kerja',
+        biaya: 'Gratis (Rp 0)',
+        syarat: 'Surat permohonan orang tua, Rapor terakhir, & surat rekomendasi sekolah tujuan/asal.'
+      },
+      {
+        name: 'Surat Keterangan Kehilangan Ijazah',
+        category: 'Akademik/Alumni',
+        sla: '3 Hari Kerja',
+        biaya: 'Gratis (Rp 0)',
+        syarat: 'Surat Keterangan Kehilangan dari Kepolisian, fotokopi ijazah (jika ada), & KTP.'
+      },
+      {
+        name: 'Izin Penelitian / Observasi / PPL',
+        category: 'Umum/PPID',
+        sla: '1 Hari Kerja',
+        biaya: 'Gratis (Rp 0)',
+        syarat: 'Surat pengantar resmi dari Perguruan Tinggi / Instansi.'
+      },
+      {
+        name: 'Permohonan Informasi Publik (PPID)',
+        category: 'Umum/PPID',
+        sla: 'Maks. 3 Hari Kerja',
+        biaya: 'Gratis (Rp 0)',
+        syarat: 'Identitas pemohon (KTP) & rincian informasi yang dibutuhkan.'
+      },
+      {
+        name: 'Layanan Konsultasi Orang Tua / Wali Siswa',
+        category: 'Kesiswaan',
+        sla: '1 Hari Kerja',
+        biaya: 'Gratis (Rp 0)',
+        syarat: 'Identitas wali siswa & nama/kelas siswa bersangkutan.'
+      },
+      {
+        name: 'Pengaduan Masyarakat & Saran Layanan',
+        category: 'Umum/PPID',
+        sla: '1–2 Hari Kerja',
+        biaya: 'Gratis (Rp 0)',
+        syarat: 'Uraian kronologi/masukan & bukti pendukung (opsional).'
+      }
+    ];
+
+    const FALLBACK_RECORDS = [
+      {
+        ticketId: '#MANLSM-2026-0001',
+        tanggal: '2026-12-01 08:45',
+        nama: 'Teuku Muhammad Farhan',
+        nik: '3174****02',
+        kategori: 'Alumni',
+        whatsapp: '0852****421',
+        layanan: 'Permohonan Legalisir Online (LegO)',
+        perihal: 'Legalisir Ijazah dan Transkrip Nilai (5 rangkap) untuk keperluan pendaftaran seleksi kedinasan.',
+        berkasLengkap: true,
+        namaFile: 'Scan_Ijazah_TM_Farhan_2025.pdf',
+        status: 'Selesai',
+        catatanOperator: 'Dokumen telah dilegalisir dan ditandatangani Kepala Madrasah. Siap diambil di loket PTSP.'
+      },
+      {
+        ticketId: '#MANLSM-2026-0002',
+        tanggal: '2026-12-05 11:05',
+        nama: 'Siti Rahmah',
+        nik: '1173****04',
+        kategori: 'Orang Tua / Wali Siswa',
+        whatsapp: '0813****190',
+        layanan: 'Mutasi Siswa Masuk / Keluar',
+        perihal: 'Permohonan surat rekomendasi mutasi pindah tugas orang tua ke Banda Aceh.',
+        berkasLengkap: true,
+        namaFile: 'Berkas_Mutasi_Ananda_Fajar.pdf',
+        status: 'Diproses',
+        catatanOperator: 'Berkas diverifikasi lengkap, sedang proses penerbitan surat keterangan pindah & mutasi EMIS.'
+      },
+      {
+        ticketId: '#MANLSM-2026-0003',
+        tanggal: '2026-12-08 09:10',
+        nama: 'Nurul Aini',
+        nik: '0091****45',
+        kategori: 'Siswa Aktif',
+        whatsapp: '0852****208',
+        layanan: 'Surat Keterangan Aktif Siswa',
+        perihal: 'Surat keterangan aktif sekolah untuk pengajuan Program Indonesia Pintar (PIP).',
+        berkasLengkap: true,
+        namaFile: 'Kartu_KIP_NurulAini.pdf',
+        status: 'Menunggu Verifikasi',
+        catatanOperator: 'Permohonan baru masuk, menunggu pengecekan NISN oleh operator PTSP.'
+      }
+    ];
+
+    let databaseRecords = [];
+    let currentAdminFilter = 'Semua';
+    let lastCreatedTicket = '';
+    let operatorPin = '';
+    let isOperatorUnlocked = false;
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[char]);
+    }
+
+    function isLiveSheetsConfigured() {
+      return GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.startsWith('https://script.google.com/');
+    }
+
+    // =========================================================================
+    // 1. INITIALIZATION & GOOGLE SHEETS SYNC
+    // =========================================================================
+    async function initApp() {
+      renderEcosystemGrid();
+      renderCatalog('Semua');
+      await syncDatabase(false);
+    }
+
+    async function syncDatabase(showNotification = false) {
+      const badge = document.getElementById('dbConnectionStatus');
+      const syncIcon = document.getElementById('syncIcon');
+      if (syncIcon) syncIcon.classList.add('animate-spin');
+
+      if (!isLiveSheetsConfigured()) {
+        if (databaseRecords.length === 0) databaseRecords = [...FALLBACK_RECORDS];
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Mode Demo Lokal (Isi URL Apps Script)`;
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30 font-medium';
+        refreshUI();
+        if (syncIcon) syncIcon.classList.remove('animate-spin');
+        if (showNotification) showToast('Mode demo lokal aktif. Tempel URL Apps Script untuk sinkronisasi Google Sheets.');
+        return;
+      }
+
+      try {
+        const endpoint = operatorPin
+          ? `${GOOGLE_SCRIPT_URL}?pin=${encodeURIComponent(operatorPin)}`
+          : GOOGLE_SCRIPT_URL;
+        const response = await fetch(endpoint);
+        const result = await response.json();
+
+        if (result.ok) {
+          databaseRecords = result.data || [];
+          isOperatorUnlocked = Boolean(result.isAdmin);
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Terhubung Google Sheets Live`;
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 font-medium';
+          refreshUI();
+          if (showNotification) showToast('Database berhasil disinkronkan dengan Google Sheets.');
+        } else {
+          throw new Error(result.error || 'Gagal memuat data');
+        }
+      } catch (err) {
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> Gagal Koneksi Sheets`;
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/30 font-medium';
+        if (databaseRecords.length === 0) databaseRecords = [...FALLBACK_RECORDS];
+        refreshUI();
+        if (showNotification) showToast('Gagal terhubung ke Google Sheets: ' + err.message);
+      } finally {
+        if (syncIcon) syncIcon.classList.remove('animate-spin');
+      }
+    }
+
+    function refreshUI() {
+      updateStatistics();
+      updateNextTicketPreview();
+      renderQuickTrackingChips();
+      renderAdminTable();
+      updateAdminAuthUI();
+      if (databaseRecords.length > 0 && !document.getElementById('trackingSearchInput').value) {
+        quickTrack(databaseRecords[0].ticketId, false);
+      }
+    }
+
+    function updateStatistics() {
+      const total = databaseRecords.length;
+      const proses = databaseRecords.filter(r => r.status === 'Menunggu Verifikasi' || r.status === 'Diproses').length;
+      const selesai = databaseRecords.filter(r => r.status === 'Selesai').length;
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-proses').textContent = proses;
+      document.getElementById('stat-selesai').textContent = selesai;
+    }
+
+    function generateNextTicketId() {
+      const maxNum = databaseRecords.reduce((max, record) => {
+        const match = String(record.ticketId || '').match(/MANLSM-2026-(\d+)$/i);
+        return match ? Math.max(max, Number(match[1])) : max;
+      }, 0);
+      return `#MANLSM-2026-${String(maxNum + 1).padStart(4, '0')}`;
+    }
+
+    function updateNextTicketPreview() {
+      const el = document.getElementById('preview-ticket-id');
+      if (el) el.textContent = generateNextTicketId();
+    }
+
+    // =========================================================================
+    // 2. TAB NAVIGATION
+    // =========================================================================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-view').forEach(view => view.classList.add('hidden'));
+      const targetView = document.getElementById(`view-${tabName}`);
+      if (targetView) targetView.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-kemenag-800', 'shadow-sm');
+        btn.classList.add('text-emerald-100', 'hover:bg-white/10');
+      });
+
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-emerald-100', 'hover:bg-white/10');
+        activeBtn.classList.add('bg-white', 'text-kemenag-800', 'shadow-sm');
+      }
+
+      if (tabName === 'operator') renderAdminTable();
+    }
+
+    // =========================================================================
+    // 3. EKOSISTEM DIGITAL & MODAL
+    // =========================================================================
+    function renderEcosystemGrid() {
+      const grid = document.getElementById('ecosystem-grid');
+      grid.innerHTML = ECOSYSTEM_MODULES.map(mod => {
+        const badgeColor = mod.color === 'amber'
+          ? 'bg-amber-50 text-amber-800 border-amber-200'
+          : 'bg-emerald-50 text-kemenag-800 border-kemenag-200';
+
+        return `
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 hover:border-kemenag-500 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">${mod.category}</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border shrink-0 ${badgeColor}">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  ${mod.status}
+                </span>
+              </div>
+              <h3 class="font-display text-base font-bold text-slate-900 leading-snug">${mod.title}</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">${mod.desc}</p>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <button onclick="openSystemModal('${mod.id}')" class="text-xs font-bold text-kemenag-700 hover:text-kemenag-900 inline-flex items-center gap-1 cursor-pointer">
+                Detail Integrasi
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+              </button>
+              ${mod.internalTab
+                ? `<button onclick="switchTab('${mod.internalTab}')" class="px-3 py-1.5 rounded-lg bg-kemenag-700 hover:bg-kemenag-800 text-white text-xs font-semibold transition cursor-pointer">Akses Layanan</button>`
+                : `<a href="${mod.url}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">Portal Web</a>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openSystemModal(id) {
+      const mod = ECOSYSTEM_MODULES.find(m => m.id === id);
+      if (!mod) return;
+      document.getElementById('sysModalTitle').textContent = mod.title;
+      document.getElementById('sysModalDesc').textContent = mod.desc;
+      document.getElementById('sysModalType').textContent = mod.category;
+      document.getElementById('sysModalImpact').textContent = mod.impact;
+      document.getElementById('sysModalActionBtn').href = mod.url;
+
+      const modal = document.getElementById('systemDetailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSystemModal() {
+      const modal = document.getElementById('systemDetailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 4. KATALOG & FORM PENGAJUAN PTSP
+    // =========================================================================
+    function renderCatalog(category) {
+      const container = document.getElementById('catalog-list');
+      const filtered = category === 'Semua'
+        ? CATALOG_SERVICES
+        : CATALOG_SERVICES.filter(s => s.category === category);
+
+      container.innerHTML = filtered.map(item => `
+        <div onclick="selectServiceFromCatalog('${item.name}')" class="p-3.5 rounded-xl bg-slate-50 hover:bg-kemenag-50/70 border border-slate-200 hover:border-kemenag-400 transition cursor-pointer group">
+          <div class="flex items-start justify-between gap-2">
+            <h4 class="text-xs font-bold text-slate-900 group-hover:text-kemenag-800">${item.name}</h4>
+            <span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-semibold text-slate-600 shrink-0">${item.category}</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1">Syarat: ${item.syarat}</p>
+          <div class="flex items-center gap-3 mt-2 text-[11px] font-semibold">
+            <span class="text-kemenag-700">⏱ SLA: ${item.sla}</span>
+            <span class="text-amber-700">• ${item.biaya}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterCatalog(category, btnEl) {
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.classList.remove('bg-kemenag-700', 'text-white');
+        btn.classList.add('bg-slate-100', 'text-slate-700');
+      });
+      if (btnEl) {
+        btnEl.classList.remove('bg-slate-100', 'text-slate-700');
+        btnEl.classList.add('bg-kemenag-700', 'text-white');
+      }
+      renderCatalog(category);
+    }
+
+    function selectServiceFromCatalog(serviceName) {
+      const select = document.getElementById('jenisLayanan');
+      select.value = serviceName;
+      updateSyaratHint();
+      select.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showToast(`Layanan "${serviceName}" dipilih.`);
+    }
+
+    function updateSyaratHint() {
+      const val = document.getElementById('jenisLayanan').value;
+      const hint = document.getElementById('syarat-hint');
+      const found = CATALOG_SERVICES.find(s => s.name === val);
+      if (found) {
+        hint.textContent = `Persyaratan Dokumen: ${found.syarat} (Estimasi Waktu: ${found.sla} | ${found.biaya})`;
+        hint.classList.remove('hidden');
+      } else {
+        hint.classList.add('hidden');
+      }
+    }
+
+    function checkSyaratStatus() {
+      const s1 = document.getElementById('syarat1').checked;
+      const s2 = document.getElementById('syarat2').checked;
+      const badge = document.getElementById('badge-kelengkapan');
+      if (s1 && s2) {
+        badge.textContent = 'Berkas Syarat Lengkap (Siap Verifikasi)';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-kemenag-800';
+      } else {
+        badge.textContent = 'Wajib Dicentang';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+      }
+    }
+
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+      const submitBtn = document.getElementById('submitFormBtn');
+      const originalBtnHTML = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<span>Menyimpan ke Database...</span>`;
+
+      const linkVal = document.getElementById('linkBerkas').value.trim();
+      const payload = {
+        action: 'create',
+        nama: document.getElementById('namaPemohon').value.trim(),
+        nik: document.getElementById('nikNisn').value.trim(),
+        kategori: document.getElementById('statusPemohon').value,
+        whatsapp: document.getElementById('noWhatsapp').value.trim(),
+        layanan: document.getElementById('jenisLayanan').value,
+        perihal: document.getElementById('perihal').value.trim(),
+        namaFile: linkVal || 'Berkas_Persyaratan_Terverifikasi.pdf'
+      };
+
+      try {
+        if (!isLiveSheetsConfigured()) {
+          const ticketId = generateNextTicketId();
+          const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
+          databaseRecords.unshift({
+            ...payload,
+            ticketId,
+            tanggal: now,
+            berkasLengkap: true,
+            status: 'Menunggu Verifikasi',
+            catatanOperator: 'Tersimpan pada mode demo lokal. Tempel URL Apps Script untuk menyimpan ke Google Sheets.'
+          });
+          lastCreatedTicket = ticketId;
+          refreshUI();
+        } else {
+          const res = await fetch(GOOGLE_SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          const json = await res.json();
+          if (!json.ok) throw new Error(json.error || 'Gagal menyimpan permohonan');
+          lastCreatedTicket = json.ticketId;
+          await syncDatabase(false);
+        }
+
+        document.getElementById('ptspForm').reset();
+        document.getElementById('syarat-hint').classList.add('hidden');
+        checkSyaratStatus();
+
+        document.getElementById('modalTicketCode').textContent = lastCreatedTicket;
+        const modal = document.getElementById('ticketSuccessModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } catch (err) {
+        showToast('Gagal mengirim permohonan: ' + err.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalBtnHTML;
+      }
+    }
+
+    function closeSuccessModal() {
+      const modal = document.getElementById('ticketSuccessModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function copyTicketCode() {
+      const text = document.getElementById('modalTicketCode').textContent.trim();
+
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+          showToast(`Nomor tiket ${text} berhasil disalin!`);
+          return;
+        }
+      } catch (err) {
+        // The Clipboard API may be blocked by browser or iframe permissions.
+      }
+
+      const temporaryInput = document.createElement('textarea');
+      temporaryInput.value = text;
+      temporaryInput.setAttribute('readonly', '');
+      temporaryInput.style.position = 'fixed';
+      temporaryInput.style.opacity = '0';
+      document.body.appendChild(temporaryInput);
+      temporaryInput.select();
+
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch (err) {
+        copied = false;
+      } finally {
+        document.body.removeChild(temporaryInput);
+      }
+
+      if (copied) {
+        showToast(`Nomor tiket ${text} berhasil disalin!`);
+      } else {
+        showToast('Gagal menyalin otomatis. Silakan salin nomor tiket secara manual.');
+      }
+    }
+
+    function goToTrackFromModal() {
+      closeSuccessModal();
+      switchTab('tracking');
+      quickTrack(lastCreatedTicket);
+    }
+
+    // =========================================================================
+    // 5. TRACKING LAYANAN
+    // =========================================================================
+    function renderQuickTrackingChips() {
+      const container = document.getElementById('quickChipsContainer');
+      const samples = databaseRecords.slice(0, 3);
+      if (samples.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+      container.innerHTML = `<span>Contoh tiket cepat:</span>` + samples.map(s =>
+        `<button onclick="quickTrack(this.dataset.ticket)" data-ticket="${escapeHtml(s.ticketId)}" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-kemenag-50 hover:text-kemenag-700 font-mono font-semibold transition cursor-pointer">${escapeHtml(s.ticketId)}</button>`
+      ).join('');
+    }
+
+    function quickTrack(query, switchIfNeeded = false) {
+      if (switchIfNeeded) switchTab('tracking');
+      document.getElementById('trackingSearchInput').value = query;
+      searchTracking();
+    }
+
+    function searchTracking() {
+      const query = document.getElementById('trackingSearchInput').value.trim().toLowerCase();
+      const container = document.getElementById('trackingResults');
+
+      if (!query) {
+        container.innerHTML = `<div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 text-center font-medium">Silakan masukkan Nomor Tiket atau Nama Pemohon terlebih dahulu.</div>`;
+        return;
+      }
+
+      const matches = databaseRecords.filter(r =>
+        r.ticketId.toLowerCase().includes(query) ||
+        r.nama.toLowerCase().includes(query)
+      );
+
+      if (matches.length === 0) {
+        container.innerHTML = `
+          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-1">
+            <p class="text-sm font-bold text-slate-800">Data Permohonan Tidak Ditemukan</p>
+            <p class="text-xs text-slate-500">Pastikan penulisan Nomor Tiket (contoh: #MANLSM-2026-0001) atau Nama Pemohon sudah sesuai.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = matches.map(rec => {
+        const step = rec.status === 'Menunggu Verifikasi' ? 2 : (rec.status === 'Diproses' ? 3 : 4);
+        const statusBadge = rec.status === 'Selesai'
+          ? 'bg-emerald-100 text-kemenag-800 border-emerald-200'
+          : (rec.status === 'Diproses' ? 'bg-blue-100 text-blue-800 border-blue-200' : 'bg-amber-100 text-amber-800 border-amber-200');
+
+        return `
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-6 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-200">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono text-sm font-extrabold text-kemenag-800">${escapeHtml(rec.ticketId)}</span>
+                  <span class="text-xs text-slate-400">•</span>
+                  <span class="text-xs text-slate-500">${escapeHtml(rec.tanggal)} WIB</span>
+                </div>
+                <h3 class="font-display text-base font-bold text-slate-900 mt-1">${escapeHtml(rec.layanan)}</h3>
+                <p class="text-xs text-slate-600">Pemohon: <strong>${escapeHtml(rec.nama)}</strong> (${escapeHtml(rec.kategori)})</p>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold border self-start ${statusBadge}">
+                ${rec.status === 'Selesai' ? 'Selesai / Approved' : escapeHtml(rec.status)}
+              </span>
+            </div>
+
+            <!-- 4-Step Progress Timeline -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              ${renderTimelineStep(1, 'Permohonan Diterima', 'Tercatat di Google Sheets', step >= 1)}
+              ${renderTimelineStep(2, 'Verifikasi Berkas', 'Pengecekan syarat', step >= 2)}
+              ${renderTimelineStep(3, 'Proses Tindak Lanjut', 'Penyiapan dokumen', step >= 3)}
+              ${renderTimelineStep(4, 'Selesai / Approved', 'Siap diambil/unduh', step >= 4)}
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 text-xs space-y-1">
+              <p class="font-bold text-slate-700">Catatan Operator PTSP:</p>
+              <p class="text-slate-600">${escapeHtml(rec.catatanOperator)}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTimelineStep(num, title, subtitle, isDone) {
+      return `
+        <div class="p-3 rounded-xl border ${isDone ? 'bg-white border-kemenag-500 shadow-sm' : 'bg-slate-100/70 border-slate-200 opacity-60'}">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${isDone ? 'bg-kemenag-700 text-white' : 'bg-slate-300 text-slate-700'}">
+              ${isDone ? '✓' : num}
+            </span>
+            <span class="text-xs font-bold text-slate-900">${title}</span>
+          </div>
+          <p class="text-[11px] text-slate-500 pl-7">${subtitle}</p>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. PANEL OPERATOR & DATABASE REKAPITULASI
+    // =========================================================================
+    async function unlockOperatorMode() {
+      const pinVal = document.getElementById('operatorPinInput').value.trim();
+      if (!pinVal) {
+        showToast('Masukkan PIN Operator terlebih dahulu.');
+        return;
+      }
+
+      if (!isLiveSheetsConfigured()) {
+        if (pinVal === 'MANLSM2026') {
+          operatorPin = pinVal;
+          isOperatorUnlocked = true;
+          updateAdminAuthUI();
+          renderAdminTable();
+          showToast('Mode Verifikasi Operator aktif (Demo Lokal).');
+        } else {
+          showToast('PIN Operator salah!');
+        }
+        return;
+      }
+
+      operatorPin = pinVal;
+      await syncDatabase(false);
+      if (isOperatorUnlocked) {
+        showToast('Akses Operator Terverifikasi! Data lengkap & tombol aksi dibuka.');
+      } else {
+        operatorPin = '';
+        showToast('PIN Operator tidak cocok dengan Google Apps Script.');
+      }
+    }
+
+    function updateAdminAuthUI() {
+      const box = document.getElementById('adminAuthBox');
+      if (isOperatorUnlocked) {
+        box.innerHTML = `
+          <span class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 text-kemenag-800 border border-emerald-200 text-xs font-bold">
+            🔓 Mode Operator Aktif
+          </span>
+        `;
+      }
+    }
+
+    function filterAdminTable(status, btnEl) {
+      currentAdminFilter = status;
+      document.querySelectorAll('.admin-filter-btn').forEach(btn => {
+        btn.classList.remove('bg-kemenag-700', 'text-white');
+        btn.classList.add('bg-slate-100', 'text-slate-700');
+      });
+      if (btnEl) {
+        btnEl.classList.remove('bg-slate-100', 'text-slate-700');
+        btnEl.classList.add('bg-kemenag-700', 'text-white');
+      }
+      renderAdminTable();
+    }
+
+    function renderAdminTable() {
+      const tbody = document.getElementById('adminTableBody');
+      const search = (document.getElementById('adminSearchInput')?.value || '').trim().toLowerCase();
+
+      const filtered = databaseRecords.filter(rec => {
+        const matchStatus = currentAdminFilter === 'Semua' || rec.status === currentAdminFilter;
+        const matchQuery = !search ||
+          rec.ticketId.toLowerCase().includes(search) ||
+          rec.nama.toLowerCase().includes(search) ||
+          rec.layanan.toLowerCase().includes(search) ||
+          rec.perihal.toLowerCase().includes(search);
+        return matchStatus && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-500 font-medium">Tidak ada data permohonan yang sesuai dengan filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(rec => {
+        const statusBadge = rec.status === 'Selesai'
+          ? 'bg-emerald-100 text-kemenag-800 border-emerald-200'
+          : (rec.status === 'Diproses' ? 'bg-blue-100 text-blue-800 border-blue-200' : 'bg-amber-100 text-amber-800 border-amber-200');
+
+        const fileUrl = String(rec.namaFile || '');
+        const isLink = /^https?:\/\//i.test(fileUrl);
+        const fileDisplay = isOperatorUnlocked && isLink
+          ? `<a href="${escapeHtml(fileUrl)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-blue-600 underline font-semibold mt-1 inline-block">Buka Berkas Drive ↗</a>`
+          : `<div class="text-[10px] text-slate-500 mt-1 truncate max-w-[140px]">${isOperatorUnlocked ? escapeHtml(fileUrl) : 'Tersimpan di Sheets'}</div>`;
+
+        const actionCell = isOperatorUnlocked
+          ? `<div class="flex flex-col gap-1.5 items-center">
+              ${rec.status === 'Menunggu Verifikasi' ? `
+                <button onclick="updateRecordStatus(this.dataset.ticket, this.dataset.status)" data-ticket="${escapeHtml(rec.ticketId)}" data-status="Diproses" class="w-full px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold transition cursor-pointer">
+                  Verifikasi Berkas
+                </button>
+              ` : ''}
+              ${rec.status !== 'Selesai' ? `
+                <button onclick="updateRecordStatus(this.dataset.ticket, this.dataset.status)" data-ticket="${escapeHtml(rec.ticketId)}" data-status="Selesai" class="w-full px-3 py-1.5 rounded-lg bg-kemenag-700 hover:bg-kemenag-800 text-white text-[11px] font-bold transition cursor-pointer">
+                  Approve & Selesaikan
+                </button>
+              ` : `
+                <span class="text-[11px] font-semibold text-emerald-700">Tervalidasi ✓</span>
+              `}
+            </div>`
+          : `<span class="text-[11px] text-slate-400 italic">Masukkan PIN Operator</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition">
+            <td class="px-4 py-3.5 align-top whitespace-nowrap">
+              <span class="font-mono font-extrabold text-kemenag-800 block">${escapeHtml(rec.ticketId)}</span>
+              <span class="text-[11px] text-slate-500">${escapeHtml(rec.tanggal)}</span>
+            </td>
+            <td class="px-4 py-3.5 align-top">
+              <div class="font-bold text-slate-900">${escapeHtml(rec.nama)}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(rec.kategori)} • ID: ${escapeHtml(rec.nik)}</div>
+              <div class="text-[11px] text-kemenag-700 font-medium">WA: ${escapeHtml(rec.whatsapp)}</div>
+            </td>
+            <td class="px-4 py-3.5 align-top max-w-xs">
+              <div class="font-bold text-slate-800">${escapeHtml(rec.layanan)}</div>
+              <p class="text-[11px] text-slate-600 mt-0.5">${escapeHtml(rec.perihal)}</p>
+            </td>
+            <td class="px-4 py-3.5 align-top whitespace-nowrap">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-kemenag-800 border border-kemenag-200 text-[11px] font-semibold">
+                ✓ Syarat Lengkap
+              </span>
+              ${fileDisplay}
+            </td>
+            <td class="px-4 py-3.5 align-top whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${statusBadge}">
+                ${rec.status === 'Selesai' ? 'Selesai / Approved' : escapeHtml(rec.status)}
+              </span>
+            </td>
+            <td class="px-4 py-3.5 align-top text-center whitespace-nowrap">
+              ${actionCell}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function updateRecordStatus(ticketId, newStatus) {
+      const defaultNote = newStatus === 'Diproses'
+        ? 'Kelengkapan berkas telah diverifikasi oleh Operator PTSP. Dokumen sedang diproses.'
+        : 'Permohonan telah disetujui (Approved) dan selesai diproses sesuai SLA MAN Kota Lhokseumawe.';
+
+      const catatanOperator = prompt(`Catatan Operator untuk ${ticketId} (${newStatus}):`, defaultNote);
+      if (catatanOperator === null) return;
+
+      if (!isLiveSheetsConfigured()) {
+        const idx = databaseRecords.findIndex(r => r.ticketId === ticketId);
+        if (idx !== -1) {
+          databaseRecords[idx].status = newStatus;
+          databaseRecords[idx].catatanOperator = catatanOperator;
+          refreshUI();
+          showToast(`Status tiket ${ticketId} diperbarui (Demo Lokal).`);
+        }
+        return;
+      }
+
+      try {
+        showToast('Memperbarui status ke Google Sheets...');
+        const res = await fetch(GOOGLE_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'updateStatus',
+            pin: operatorPin,
+            ticketId: ticketId,
+            status: newStatus,
+            catatanOperator: catatanOperator
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Gagal memperbarui status');
+        await syncDatabase(false);
+        showToast(`Status tiket ${ticketId} berhasil diperbarui di Google Sheets!`);
+      } catch (err) {
+        showToast('Error: ' + err.message);
+      }
+    }
+
+    function exportCSV() {
+      const headers = ['Nomor Tiket', 'Tanggal Permohonan', 'Nama Pemohon', 'NIK/NISN', 'Kategori', 'No WhatsApp', 'Jenis Layanan', 'Perihal', 'Status', 'Catatan Operator'];
+      const csvCell = value => {
+        let text = String(value ?? '');
+        if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+        return `"${text.replace(/"/g, '""')}"`;
+      };
+      const rows = databaseRecords.map(r => [
+        r.ticketId, r.tanggal, r.nama, r.nik, r.kategori,
+        r.whatsapp, r.layanan, r.perihal, r.status, r.catatanOperator
+      ].map(csvCell));
+
+      const csvText = [headers.map(csvCell).join(','), ...rows.map(row => row.join(','))].join('\r\n');
+      const csvContent = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csvText);
+      const link = document.createElement('a');
+      link.setAttribute('href', csvContent);
+      link.setAttribute('download', 'Rekap_Database_PTSP_MAN_Kota_Lhokseumawe_2026.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('File CSV Rekap Database PTSP berhasil diunduh!');
+    }
+
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3500);
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
